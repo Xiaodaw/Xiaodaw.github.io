@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D可操控人物页面</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module">
+import api from "./api.js"
+import { GLOBAL_CONFIG } from "./config.js"
+document.title = GLOBAL_CONFIG.pageTitle
+
+document.getElementById("btn").onclick = async () => {
+  const box = document.getElementById("show")
+  box.innerText = "Querying Server Data..."
+  const data = await api.getServerInfo()
+  if (!data) {
+    box.innerText = "API Request Failed"
+    return
+  }
+  let html = ""
+  if (data.online) {
+    html += `<p>✅ 服务器状态：在线</p>`
+    html += `<p>地址：${data.hostname || data.ip}</p>`
+    html += `<p>版本：${data.version}</p>`
+    html += `<p>在线人数：${data.players.online} / ${data.players.max}</p>`
+    html += `<p>服务器描述：${data.motd.clean}</p>`
+  } else {
+    html += `<p>❌ 服务器当前离线</p>`
+  }
+  box.innerHTML = html
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <h2>3D可拖拽旋转人物</h2>
+  <!-- 你的3D小人iframe原代码完好保留 -->
+  <iframe src="https://laby.net/embed#uuid=d50ec033-b5aa-4f99-b752-054d7d2e4fa9&btn_transparent&rotate&zoom&pan" width="300" height="400" frameborder="0" allowtransparency="true" style="border: none;"></iframe>
+
+  <button id="btn">查询MC服务器状态</button>
+  <div id="show"></div>
+</div>
+</body>
+</html>
