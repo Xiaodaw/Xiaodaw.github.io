@@ -1,5 +1,5 @@
-const GLOBAL_CONFIG = {
-  apiUrl: "https://api.mcsrvstat.us/3/<mc.ruyue2025.top>",
+export const GLOBAL_CONFIG = {
+  apiUrl: "https://api.mcsrvstat.us/3/",
   apiTimeout: 8000,
   pageTitle: "MC Server Check"
 }

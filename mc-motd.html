@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft服务器MOTD查询</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        form {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-right: 10px;
+            width: 300px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #5cb85c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #4cae4c;
+        }
+        .server-info {
+            display: flex;
+            align-items: center;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            width: 80%;
+            max-width: 600px;
+        }
+        .server-details {
+            margin-left: 20px;
+        }
+        .motd {
+            white-space: pre-wrap;
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #f9f9f9;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .error {
+            color: red;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Minecraft服务器MOTD查询</h1>
+    <form id="queryForm">
+        <label for="serverInput">输入服务器地址：</label>
+        <input type="text" id="serverInput" name="server" placeholder="例如：azsu.top" required>
+        <button type="submit">查询</button>
+    </form>
+    <div class="server-info" id="serverInfo">
+        <div id="faviconContainer"></div>
+        <div class="server-details">
+            <p><strong>服务器IP：</strong> <span id="serverIp"></span></p>
+            <p><strong>版本：</strong> <span id="serverVersion"></span></p>
+            <p><strong>最大玩家数：</strong> <span id="maxPlayers"></span></p>
+            <p><strong>当前玩家数：</strong> <span id="currentPlayers"></span></p>
+            <p><strong>MOTD：</strong></p>
+            <div class="motd" id="motdHtml"></div>
+        </div>
+    </div>
+    <div class="error" id="errorMessage"></div>
+
+    <script>
+        const form = document.getElementById('queryForm');
+        const serverInput = document.getElementById('serverInput');
+        const faviconContainer = document.getElementById('faviconContainer');
+        const serverIp = document.getElementById('serverIp');
+        const serverVersion = document.getElementById('serverVersion');
+        const maxPlayers = document.getElementById('maxPlayers');
+        const currentPlayers = document.getElementById('currentPlayers');
+        const motdHtml = document.getElementById('motdHtml');
+        const errorMessage = document.getElementById('errorMessage');
+
+        function resetResult() {
+            faviconContainer.innerHTML = '';
+            serverIp.textContent = '';
+            serverVersion.textContent = '';
+            maxPlayers.textContent = '';
+            currentPlayers.textContent = '';
+            motdHtml.innerHTML = '';
+        }
+
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const server = serverInput.value.trim();
+            if (!server) {
+                errorMessage.textContent = '请输入服务器地址';
+                resetResult();
+                return;
+            }
+
+            const apiUrl = `https://api.azsu.top/mcping/json?ip=${encodeURIComponent(server)}`;
+
+            fetch(apiUrl)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP错误! 状态码: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    resetResult();
+                    if (data.code === 10000 && data.data) {
+                        if (data.data.favicon) {
+                            faviconContainer.innerHTML = `<img src="${data.data.favicon}" alt="服务器图标" style="width: 64px; height: 64px;">`;
+                        }
+                        serverIp.textContent = data.data.host || server;
+                        serverVersion.textContent = data.data.version || '未知';
+                        maxPlayers.textContent = data.data.players?.max ?? '未知';
+                        currentPlayers.textContent = data.data.players?.online ?? '未知';
+                        motdHtml.innerHTML = data.data.motd_html || '暂无 MOTD';
+                        errorMessage.textContent = '';
+                    } else {
+                        errorMessage.textContent = data.message || '查询失败';
+                    }
+                })
+                .catch(error => {
+                    console.error('请求错误:', error);
+                    resetResult();
+                    errorMessage.textContent = `查询服务器状态时发生错误: ${error.message}`;
+                });
+        });
+    </script>
+</body>
+</html>
