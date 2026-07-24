@@ -116,8 +116,8 @@
             event.preventDefault();
             const server = serverInput.value.trim();
             if (!server) {
-                errorMessage.textContent = '请输入服务器地址';
                 resetResult();
+                errorMessage.textContent = '请输入服务器地址';
                 return;
             }
 
@@ -132,18 +132,21 @@
                 })
                 .then(data => {
                     resetResult();
-                    if (data.code === 10000 && data.data) {
-                        if (data.data.favicon) {
-                            faviconContainer.innerHTML = `<img src="${data.data.favicon}" alt="服务器图标" style="width: 64px; height: 64px;">`;
+                    const serverData = data?.data || {};
+
+                    if (data?.code === 10000 && serverData) {
+                        if (serverData.favicon) {
+                            faviconContainer.innerHTML = `<img src="${serverData.favicon}" alt="服务器图标" style="width: 64px; height: 64px;">`;
                         }
-                        serverIp.textContent = data.data.host || server;
-                        serverVersion.textContent = data.data.version || '未知';
-                        maxPlayers.textContent = data.data.players?.max ?? '未知';
-                        currentPlayers.textContent = data.data.players?.online ?? '未知';
-                        motdHtml.innerHTML = data.data.motd_html || '暂无 MOTD';
+
+                        serverIp.textContent = serverData.host || server;
+                        serverVersion.textContent = serverData.version || '未知';
+                        maxPlayers.textContent = serverData.players?.max ?? '未知';
+                        currentPlayers.textContent = serverData.players?.online ?? '未知';
+                        motdHtml.innerHTML = serverData.motd_html || serverData.motd_plain || '暂无 MOTD';
                         errorMessage.textContent = '';
                     } else {
-                        errorMessage.textContent = data.message || '查询失败';
+                        errorMessage.textContent = data?.message || '查询失败';
                     }
                 })
                 .catch(error => {
